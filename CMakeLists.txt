@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.22)
 # This must be set before project().
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
 
-project(SimplePlate VERSION 1.0.0)
+project(SimplePlate VERSION 1.1.0)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -23,8 +23,8 @@ juce_add_plugin(SimplePlate
     PLUGIN_MANUFACTURER_CODE Keis
     PLUGIN_CODE             SPlt
     FORMATS                 VST3 AU Standalone
-    PRODUCT_NAME            "Simple Plate"
-    DESCRIPTION             "Plate reverb in the style of the EMT 140 (Dattorro-type algorithm)"
+    PRODUCT_NAME            "ReviVerb 140"
+    DESCRIPTION             "Vintage plate reverb (Dattorro-type algorithm)"
     IS_SYNTH                FALSE
     NEEDS_MIDI_INPUT        FALSE
     NEEDS_MIDI_OUTPUT       FALSE
@@ -50,22 +50,46 @@ target_link_libraries(SimplePlate
 
 # Optional headless DSP test harness (not part of the shipped plugin build;
 # the GitHub workflow does not enable it).
-option(SIMPLE_PLATE_BUILD_TESTS "Build the Simple Plate DSP test harness" OFF)
+option(SIMPLE_PLATE_BUILD_TESTS "Build the ReviVerb 140 DSP test harness" OFF)
 if(SIMPLE_PLATE_BUILD_TESTS)
-    juce_add_console_app(SimplePlateTest PRODUCT_NAME "SimplePlateTest" VERSION 1.0.0)
+    juce_add_console_app(SimplePlateTest PRODUCT_NAME "SimplePlateTest" VERSION 1.1.0)
     juce_generate_juce_header(SimplePlateTest)
     target_sources(SimplePlateTest PRIVATE
         Test/TestMain.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp)
     target_compile_definitions(SimplePlateTest PRIVATE
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
-        JucePlugin_Name="Simple Plate"
+        JUCE_MODAL_LOOPS_PERMITTED=1
+        JucePlugin_Name="ReviVerb 140"
         JucePlugin_Desc="Plate reverb"
         JucePlugin_Manufacturer="keiso"
         JucePlugin_ManufacturerCode=0x4b656973
         JucePlugin_PluginCode=0x53506c74
-        JucePlugin_VersionString="1.0.0")
+        JucePlugin_VersionString="1.1.0")
     target_link_libraries(SimplePlateTest
+        PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_dsp juce::juce_gui_basics
+        PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+endif()
+
+# UI capture tool (Linux local check): renders the editor without a
+# window frame to ui-capture.png in the project folder. Build with
+# -DSIMPLE_PLATE_BUILD_CAPTURE=ON and run from the project folder.
+option(SIMPLE_PLATE_BUILD_CAPTURE "Build the UI capture tool" OFF)
+if(SIMPLE_PLATE_BUILD_CAPTURE)
+    juce_add_console_app(SimplePlateCapture PRODUCT_NAME "SimplePlateCapture" VERSION 1.1.0)
+    juce_generate_juce_header(SimplePlateCapture)
+    target_sources(SimplePlateCapture PRIVATE
+        Tools/CaptureMain.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp)
+    target_compile_definitions(SimplePlateCapture PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JucePlugin_Name="ReviVerb 140"
+        JucePlugin_Desc="Plate reverb"
+        JucePlugin_Manufacturer="keiso"
+        JucePlugin_ManufacturerCode=0x4b656973
+        JucePlugin_PluginCode=0x53506c74
+        JucePlugin_VersionString="1.1.0")
+    target_link_libraries(SimplePlateCapture
         PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_dsp juce::juce_gui_basics
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 endif()
